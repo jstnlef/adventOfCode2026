@@ -3,11 +3,14 @@ import "day1_input.txt" as input : Str
 import Utils exposing [count]
 
 ids_sorted_by_frequency = |text|
-  text.trim().split_on("\n").map(|id| U32.from_str(id) ?? 0)
-	|> count()
-	|> Dict.to_list
-	|> List.sort_by(|(_, n)| n)
-	|> List.map(|(id, _)| id)
+	text
+		.trim()
+		.split_on("\n")
+		.map(|id| U32.from_str(id) ?? 0)
+		|> count
+		.to_list()
+		.sort_by(|(_, n)| n)
+		.map(|(id, _)| id)
 
 top_ids_hash = |text| ids_sorted_by_frequency(text).take_last(3).fold(1, U32.times)
 expect top_ids_hash(test) == 186276
