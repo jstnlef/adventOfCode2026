@@ -20,17 +20,20 @@ top3 = ids
 	|> List.take_first(3)
 	|> List.map(|(x, _)| x)
 
+topIds = top3.fold(1, U32.times)
+expect topIds == 66505852
+
 lowest3 = ids
 	|> Dict.to_list
 	|> List.sort_by(|(_, y)| y)
 	|> List.take_first(3)
 	|> List.map(|(x, _)| x)
 
-main! = |_| {
-	topIds = top3.fold(1, U32.times)
-	echo!("Ids most often seen: ${topIds.to_str()}\n")
+lowIds = lowest3.fold(1, U32.times)
+expect lowIds == 192262290
 
-	lowIds = lowest3.fold(1, U32.times)
+main! = |_| {
+	echo!("Ids most often seen: ${topIds.to_str()}\n")
 	echo!("Ids least often seen: ${lowIds.to_str()}\n")
 	Ok({})
 }
