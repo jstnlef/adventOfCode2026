@@ -9,35 +9,34 @@ Day2 :: [].{
 
 waypoints = "roygbv".to_utf8()
 
-find_waypoint = |waypoint, wps| {
-	wps.find_first_index(|x| waypoint == x)
-}
+distance = |program| distance_bytes(program.to_utf8())
 
-distance : Str -> Try(U64, [NotFound])
-distance = |program| {
-	commands = program.to_utf8()
-	var $current = 'r'
+distance_bytes = |program| {
+	var $current_i = 0
 	var $distance = 0
-	for command in commands {
-		current_i = find_waypoint($current, waypoints)?
+	for command in program {
 		target_i = find_waypoint(command, waypoints)?
-		step = if target_i <= current_i {
-			waypoints.len() - U64.abs_diff(target_i, current_i)
+		step = if target_i > $current_i {
+			target_i - $current_i
 		} else {
-			target_i - current_i
+			waypoints.len() - $current_i + target_i
 		}
 
 		$distance = $distance + step
-		$current = command
+		$current_i = target_i
 	}
 	Ok($distance)
+}
+
+find_waypoint = |waypoint, wps| {
+	wps.find_first_index(|wp| wp == waypoint)
 }
 
 longest = "rvbgyo".to_utf8()
 
 longest_distance = |program| {
 	sorted = program.to_utf8().sort_by(|wp| find_waypoint(wp, longest) ?? 0)
-	distance(Str.from_utf8(sorted)?)
+	distance_bytes(sorted)
 }
 
 expect distance("obbvb")? == 16
