@@ -12,27 +12,26 @@ waypoints = "roygbv".to_utf8()
 distance = |program| distance_bytes(program.to_utf8())
 
 distance_bytes = |program| {
-	var $current_i = 0
-	var $distance = 0
-	for command in program {
-		target_i = find_waypoint(command, waypoints)?
-		step = if target_i > $current_i {
-			target_i - $current_i
-		} else {
-			waypoints.len() - $current_i + target_i
-		}
+	result = program.fold_try(
+		{ current_i: 0, total: 0 },
+		|state, command| {
+			target_i = find_waypoint(command, waypoints)?
+			dist = if target_i > state.current_i {
+				target_i - state.current_i
+			} else {
+				waypoints.len() - state.current_i + target_i
+			}
 
-		$distance = $distance + step
-		$current_i = target_i
-	}
-	Ok($distance)
+			Ok({ current_i: target_i, total: state.total + dist })
+		},
+	)?
+
+	Ok(result.total)
 }
 
-find_waypoint = |waypoint, wps| {
-	wps.find_first_index(|wp| wp == waypoint)
-}
+find_waypoint = |waypoint, wps| wps.find_first_index(|wp| wp == waypoint)
 
-longest = "rvbgyo".to_utf8()
+longest = waypoints.take_first(1).concat(waypoints.drop_first(1).rev())
 
 longest_distance = |program| {
 	sorted = program.to_utf8().sort_by(|wp| find_waypoint(wp, longest) ?? 0)
