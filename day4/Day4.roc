@@ -1,5 +1,5 @@
-import "day3_ex.txt" as test : Str
-import "day3_input.txt" as input : Str
+import "day4_ex.txt" as test : Str
+import "day4_input.txt" as input : Str
 
 Day2 :: [].{
 	answers = || (part1(input), part2(input))
