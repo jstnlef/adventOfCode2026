@@ -1,7 +1,8 @@
 import day1/Day1
 import day2/Day2
+import day3/Day3
 
-days = [Day1.answers, Day2.answers]
+days = [Day1.answers, Day2.answers, Day3.answers]
 
 main! = |_| {
 	for (i, answers) in days.iter().with_index() {
