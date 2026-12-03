@@ -7,51 +7,32 @@ test = raw_test.trim()
 input = raw_input.trim()
 
 Day3 :: [].{
-	answers = || (count_all_squares(input, count_squares) ?? 0, count_all_squares(input, count_rotated_squares) ?? 0)
+	answers = || (count_standard_squares(input) ?? 0, count_rotated_squares(input) ?? 0)
 }
 
 tree = '#'
 ground = '.'
 
-count_all_squares = |forest, find_squares| {
+count_standard_squares = |forest| count_squares(forest, |sy, y| sy == y)
+count_rotated_squares = |forest| count_squares(forest, |sy, y| sy >= y)
+
+count_squares = |forest, v_func| {
 	var $count = 0
 	grid = Grid.from_input(forest)
 	trees = Set.from_iter(Grid.iter_cells(grid).keep_if(|(_, _, cell)| cell == tree).map(|(x, y, _)| (x.to_i64_wrap(), y.to_i64_wrap())))
 	for (x, y) in trees {
-		$count = $count + find_squares(grid, trees, x, y)?
+		$count = $count + find_squares(trees, x, y, v_func)?
 	}
 	Ok($count)
 }
 
-count_squares = |grid, _, x, y| {
-	var $count = 0
-	var $width = 1
-	ox = x.to_u64_wrap()
-	oy = y.to_u64_wrap()
-	while True {
-		right = Grid.get_cell(grid, ox + $width, oy)
-		corner = Grid.get_cell(grid, ox + $width, oy + $width)
-		down = Grid.get_cell(grid, ox, oy + $width)
-		match (right, corner, down) {
-			(Ok(r), Ok(c), Ok(d)) => {
-				if r == tree and c == tree and d == tree {
-					$count = $count + 1
-				}
-			}
-			_ => break
-		}
-		$width = $width + 1
-	}
-	Ok($count)
-}
-
-count_rotated_squares = |_, trees, x, y| {
-	var $count = 0
+find_squares = |trees, x, y, v_func| {
+  var $count = 0
 	origin_x = x.to_i64_wrap()
 	origin_y = y.to_i64_wrap()
 
 	for (sx, sy) in trees {
-		if sx > x and sy >= y {
+		if sx > x and v_func(sy, y) {
 			(dx, dy) = (sx - origin_x, sy - origin_y)
 			(tx, ty) = (sx - dy, sy + dx)
 			(fx, fy) = (tx - dx, ty - dy)
@@ -63,8 +44,8 @@ count_rotated_squares = |_, trees, x, y| {
 	Ok($count)
 }
 
-expect count_all_squares(test, count_squares)? == 5
-expect count_all_squares(input, count_squares)? == 303
+expect count_standard_squares(test)? == 5
+expect count_standard_squares(input)? == 303
 
-expect count_all_squares(test, count_rotated_squares)? == 6
-expect count_all_squares(input, count_rotated_squares)? == 1147
+expect count_rotated_squares(test)? == 6
+expect count_rotated_squares(input)? == 1147
