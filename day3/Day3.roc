@@ -15,12 +15,9 @@ ground = '.'
 count_all_squares = |forest, find_squares| {
   var $count = 0
   grid = Grid.from_input(forest)
-  for y in 0..<grid.len() {
-    for x in 0..<grid.get(y)?.len() {
-      cell = Grid.get_cell(grid, x, y)?
-      if cell == tree {
-        $count = $count + find_squares(grid, x, y)?
-      }
+  for (x, y, cell) in Grid.iter_cells(grid) {
+    if cell == tree {
+      $count = $count + find_squares(grid, x, y)?
     }
   }
   Ok($count)
@@ -56,14 +53,17 @@ count_rotated_squares = |grid, x, y| {
     for dx in 1..<width {
       (sx, sy) = (origin_x + dx, origin_y + dy)
       second_corner = Grid.get_cell_signed(grid, sx, sy)
-      (tx, ty) = (sx - dy, sy + dx)
-      third_corner = Grid.get_cell_signed(grid, tx, ty)
-      (fx, fy) = (tx - dx, ty - dy)
-      fourth_corner = Grid.get_cell_signed(grid, fx, fy)
-      match (second_corner, third_corner, fourth_corner) {
-        (Ok(r), Ok(c), Ok(d)) => {
-          if (r == tree and c == tree and d == tree) {
-            $count = $count + 1
+      match second_corner {
+        Ok(sc) => {
+          (tx, ty) = (sx - dy, sy + dx)
+          third_corner = Grid.get_cell_signed(grid, tx, ty)
+          (fx, fy) = (tx - dx, ty - dy)
+          fourth_corner = Grid.get_cell_signed(grid, fx, fy)
+          match (third_corner, fourth_corner) {
+            (Ok(tc), Ok(fc)) => if (sc == tree and tc == tree and fc == tree) {
+              $count = $count + 1
+            }
+            _ => {}
           }
         }
         _ => {}
@@ -73,18 +73,8 @@ count_rotated_squares = |grid, x, y| {
   Ok($count)
 }
 
-part2 = |_text| 1
-
 expect count_all_squares(test, count_squares)? == 5
 expect count_all_squares(input, count_squares)? == 303
 
-expect {
-	x = count_all_squares(test, count_rotated_squares)?
-	dbg (x)
-	x == 6
-}
-expect {
-	x = count_all_squares(input, count_rotated_squares)?
-	dbg (x)
-	x == 0
-}
+expect count_all_squares(test, count_rotated_squares)? == 6
+expect count_all_squares(input, count_rotated_squares)? == 1147
