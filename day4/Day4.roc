@@ -1,11 +1,13 @@
 import "day4_test.txt" as test_raw : Str
+import "day4_test2.txt" as test2_raw : Str
 import "day4_input.txt" as input_raw : Str
 
-test = test_raw.trim().split_on("\n")
-input = input_raw.trim().split_on("\n")
+test = test_raw.trim()
+test2 = test2_raw.trim()
+input = input_raw.trim()
 
 Day4 :: [].{
-	answers = || (count_instructions(input) ?? 0, part2(input))
+  answers = || (count_instructions(input.split_on("\n")) ?? 0, count_instructions([input.replace_each("\n", "")]) ?? 0)
 }
 
 count_instructions = |barcodes| {
@@ -36,18 +38,9 @@ smallest_instructions = |barcode| {
   Ok(chars.len())
 }
 
-part2 = |_text| 1
+expect count_instructions(test.split_on("\n"))? == 16
+expect count_instructions(input.split_on("\n"))? == 7960
 
-expect count_instructions(test)? == 16
-expect count_instructions(input)? == 7960
-
-# expect {
-# 	x = part2(test)
-# 	dbg (x)
-# 	x == 0
-# }
-# expect {
-# 	x = part2(input)
-# 	dbg (x)
-# 	x == 0
-# }
+expect count_instructions([test.replace_each("\n", "")])? == 29
+expect count_instructions([test2.replace_each("\n", "")])? == 16
+expect count_instructions([input.replace_each("\n", "")])? == 1681
