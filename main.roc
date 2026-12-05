@@ -1,5 +1,5 @@
 app [main!] {
-  re: "../roc-regex/package/main.roc",
+	re: "../roc-regex/package/main.roc",
 }
 
 import day1/Day1

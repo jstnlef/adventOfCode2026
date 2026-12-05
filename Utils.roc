@@ -6,12 +6,12 @@ Utils :: [].{
 	}
 
 	memoized = |cache, key, compute| {
-    match cache.get(key) {
-      Ok(value) => (value, cache)
-      Err(KeyNotFound) => {
-        value = compute(key)
-        (value, cache.insert(key, value))
-      }
-    }
+		match cache.get(key) {
+			Ok(value) => (value, cache)
+			Err(KeyNotFound) => {
+				value = compute(key)
+				(value, cache.insert(key, value))
+			}
+		}
 	}
 }

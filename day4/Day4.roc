@@ -27,37 +27,40 @@ smallest_instructions = |barcode| {
 }
 
 pattern_repeats = |chars, pattern_len| {
-  initial = Ok(List.repeat('?', pattern_len))
-  result = chars.fold_with_index_until(initial, |state, c, i| {
-    match state {
-      Ok(prefix) => {
-        if c == '?' {
-          Continue(state)
-        } else {
-          slot = i % pattern_len
-          match prefix.get(slot) {
-            Ok('?') => match prefix.set(slot, c) {
-              Ok(updated) => Continue(Ok(updated))
-              Err(err) => Break(Err(err))
-            }
-            Ok(previous) => if previous == c {
-              Continue(state)
-            } else {
-              Break(Err(Conflict))
-            }
-            Err(err) => Break(Err(err))
-          }
-        }
-      }
-      Err(_) => Break(state)
-    }
-  })
+	initial = Ok(List.repeat('?', pattern_len))
+	result = chars.fold_with_index_until(
+		initial,
+		|state, c, i| {
+			match state {
+				Ok(prefix) => {
+					if c == '?' {
+						Continue(state)
+					} else {
+						slot = i % pattern_len
+						match prefix.get(slot) {
+							Ok('?') => match prefix.set(slot, c) {
+								Ok(updated) => Continue(Ok(updated))
+								Err(err) => Break(Err(err))
+							}
+							Ok(previous) => if previous == c {
+								Continue(state)
+							} else {
+								Break(Err(Conflict))
+							}
+							Err(err) => Break(Err(err))
+						}
+					}
+				}
+				Err(_) => Break(state)
+			}
+		},
+	)
 
-  match result {
-    Ok(_) => Ok(True)
-    Err(Conflict) => Ok(False)
-    Err(OutOfBounds) => Err(OutOfBounds)
-  }
+	match result {
+		Ok(_) => Ok(True)
+		Err(Conflict) => Ok(False)
+		Err(OutOfBounds) => Err(OutOfBounds)
+	}
 }
 
 expect count_instructions(test.split_on("\n"))? == 16
