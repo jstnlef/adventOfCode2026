@@ -6,7 +6,33 @@ test = test_raw.trim()
 input = input_raw.trim()
 
 Day5 :: [].{
-	answers = || (all_three_press_numbers(input), part2(input))
+	answers = || (all_three_press_numbers(input), all_number_less_than_5_digits(input))
+}
+
+all_number_less_than_5_digits = |buttons| {
+  microwave = Microwave.with_buttons(buttons)
+  var $queue = [microwave]
+  var $seen = Set.empty()
+  var $numbers = Set.empty()
+  while !$queue.is_empty() {
+    current_microwave = $queue.first() ?? crash "Bad times"
+    $queue = $queue.drop_first(1)
+    if current_microwave.display.count_utf8_bytes() <= 4 {
+      $numbers = $numbers.insert(current_microwave.display)
+      for button in current_microwave.buttons {
+        new_microwave = current_microwave.press_button(button)
+        new_state = new_microwave.display
+        if !$seen.contains(new_state) {
+          $seen = $seen.insert(new_state)
+          $queue = $queue.append(new_microwave)
+        }
+      }
+    }
+  }
+  $numbers
+    .to_list()
+    .map(|display| U64.from_str(display) ?? crash "Shouldn't be here")
+    .sum()
 }
 
 all_three_press_numbers = |buttons| {
@@ -36,8 +62,6 @@ all_three_press_numbers = |buttons| {
     .map(|display| U64.from_str(display) ?? crash "Shouldn't be here")
     .sum()
 }
-
-part2 = |_text| 1
 
 Microwave := { display: Str, buttons: List(Button) }.{
   button_reg = Regex.build("(?<=\\[)[^\\[\\]]+(?=\\])")
@@ -185,14 +209,5 @@ Button := [
 expect all_three_press_numbers(test) == 4268
 expect all_three_press_numbers(input) == 21665
 
-#
-# expect {
-# 	x = part2(test)
-# 	dbg (x)
-# 	x == 0
-# }
-# expect {
-# 	x = part2(input)
-# 	dbg (x)
-# 	x == 0
-# }
+expect all_number_less_than_5_digits(test) == 35332647
+expect all_number_less_than_5_digits(input) == 40020712
