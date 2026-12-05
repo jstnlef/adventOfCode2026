@@ -1,9 +1,14 @@
+app [main!] {
+  re: "../roc-regex/package/main.roc",
+}
+
 import day1/Day1
 import day2/Day2
 import day3/Day3
 import day4/Day4
+import day5/Day5
 
-days = [Day1.answers, Day2.answers, Day3.answers, Day4.answers]
+days = [Day1.answers, Day2.answers, Day3.answers, Day4.answers, Day5.answers]
 
 main! = |_| {
 	for (i, answers) in days.iter().with_index() {

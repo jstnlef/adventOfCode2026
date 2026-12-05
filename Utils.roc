@@ -4,4 +4,14 @@ Utils :: [].{
 		items.fold(Dict.empty(), |dict, item|
 			dict.update(item, |maybe| Ok((maybe ?? 0) + 1)))
 	}
+
+	memoized = |cache, key, compute| {
+    match cache.get(key) {
+      Ok(value) => (value, cache)
+      Err(KeyNotFound) => {
+        value = compute(key)
+        (value, cache.insert(key, value))
+      }
+    }
+	}
 }
