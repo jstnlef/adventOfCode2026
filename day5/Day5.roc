@@ -10,6 +10,12 @@ Day5 :: [].{
 	answers = || (all_three_press_numbers(input), all_number_less_than_5_digits(input))
 }
 
+expect all_three_press_numbers(test) == 4268
+expect all_three_press_numbers(input) == 21665
+
+expect all_number_less_than_5_digits(test) == 35332647
+expect all_number_less_than_5_digits(input) == 40020712
+
 SearchRule : [ExactPresses(U64), MaxDigits(U64)]
 
 all_three_press_numbers = |buttons| sum_reachable(buttons, ExactPresses(3))
@@ -157,9 +163,3 @@ Button := [
 	Oct,
 	Backspace,
 ]
-
-expect all_three_press_numbers(test) == 4268
-expect all_three_press_numbers(input) == 21665
-
-expect all_number_less_than_5_digits(test) == 35332647
-expect all_number_less_than_5_digits(input) == 40020712

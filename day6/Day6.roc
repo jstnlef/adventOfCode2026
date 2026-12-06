@@ -5,10 +5,6 @@ Day6 :: [].{
 	answers = || (part1(input), part2(input))
 }
 
-part1 = |_text| 1
-
-part2 = |_text| 1
-
 expect {
 	x = part1(test)
 	dbg (x)
@@ -30,3 +26,7 @@ expect {
 	dbg (x)
 	x == 0
 }
+
+part1 = |_text| 1
+
+part2 = |_text| 1
