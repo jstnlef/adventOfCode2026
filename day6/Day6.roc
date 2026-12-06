@@ -1,7 +1,7 @@
 import "day6_ex.txt" as test : Str
 import "day6_input.txt" as input : Str
 
-Day5 :: [].{
+Day6 :: [].{
 	answers = || (part1(input), part2(input))
 }
 
