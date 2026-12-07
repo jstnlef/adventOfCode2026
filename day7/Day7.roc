@@ -14,16 +14,9 @@ Instruction := [
   Between(Str, Str)
 ]
 
-expect {
-	x = find_shovel(test)
-	dbg (x)
-	x == (10185,13797)
-}
-expect {
-	x = find_shovel(input)
-	dbg (x)
-	x == (18360, 14915)
-}
+expect find_shovel(test) == (10185, 13797)
+expect find_shovel(input) == (18360, 14915)
+
 # expect {
 # 	x = part2(test)
 # 	dbg (x)
@@ -36,9 +29,10 @@ expect {
 # }
 
 find_shovel : Dict(Str, Instruction) -> (I64, I64)
-find_shovel = |instructions| {
-  shovel = "SHOVEL"
+find_shovel = |instructions| find_location(instructions, "SHOVEL")
 
+find_location : Dict(Str, Instruction), Str -> (I64, I64)
+find_location = |instructions, location| {
   resolve : Str -> (I64, I64)
   resolve = |name| {
     instruction = instructions.get(name) ?? crash "Missing Instruction"
@@ -56,7 +50,7 @@ find_shovel = |instructions| {
     }
   }
 
-  resolve(shovel)
+  resolve(location)
 }
 
 parse : Str -> Dict(Str, Instruction)
